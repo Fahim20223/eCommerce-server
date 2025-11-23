@@ -1,0 +1,92 @@
+const express = require("express");
+const app = express();
+const port = 5000;
+const cors = require("cors");
+const { MongoClient, ServerApiVersion } = require("mongodb");
+
+//middleware
+app.use(cors());
+app.use(express.json());
+
+//simple-eCommerce
+//oZ1LK2wej8CSDz68
+
+const uri =
+  "mongodb+srv://simple-eCommerce:oZ1LK2wej8CSDz68@flash0.nw85ito.mongodb.net/?appName=Flash0";
+
+// Create a MongoClient with a MongoClientOptions object to set the Stable API version
+const client = new MongoClient(uri, {
+  serverApi: {
+    version: ServerApiVersion.v1,
+    strict: true,
+    deprecationErrors: true,
+  },
+});
+async function run() {
+  try {
+    // Connect the client to the server	(optional starting in v4.7)
+    await client.connect();
+
+    const db = client.db("eCommerces-db");
+    const eCommercesCollection = db.collection("eCommerces");
+
+    // Get all products
+    app.get("/api/products", async (req, res) => {
+      const products = await eCommercesCollection.find().toArray();
+      res.send(products);
+    });
+
+    // Get single product by ID
+    app.get("/api/products/:id", async (req, res) => {
+      const id = req.params.id;
+      const product = await eCommercesCollection.findOne({
+        _id: new ObjectId(id),
+      });
+      res.send(product);
+    });
+
+    // Add new product
+    app.post("/api/products", async (req, res) => {
+      const product = req.body;
+      const result = await eCommercesCollection.insertOne(product);
+      res.send(result);
+    });
+
+    // Delete product
+    app.delete("/api/products/:id", async (req, res) => {
+      const id = req.params.id;
+      const result = await eCommercesCollection.deleteOne({
+        _id: new ObjectId(id),
+      });
+      res.send(result);
+    });
+
+    //feature section
+    app.get("/api/feature", async (req, res) => {
+      const feature = await eCommercesCollection
+        .find()
+        .sort({ createdAt: "desc" })
+        .limit(6)
+        .toArray();
+      res.send(feature);
+    });
+
+    // Send a ping to confirm a successful connection
+    await client.db("admin").command({ ping: 1 });
+    console.log(
+      "Pinged your deployment. You successfully connected to MongoDB!"
+    );
+  } finally {
+    // Ensures that the client will close when you finish/error
+    // await client.close();
+  }
+}
+run().catch(console.dir);
+
+app.get("/", (req, res) => {
+  res.send("Hello World!");
+});
+
+app.listen(port, () => {
+  console.log(`Example app listening on port ${port}`);
+});
