@@ -2,7 +2,7 @@ const express = require("express");
 const app = express();
 const port = 5000;
 const cors = require("cors");
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 
 //middleware
 app.use(cors());
@@ -69,6 +69,15 @@ async function run() {
         .limit(6)
         .toArray();
       res.send(feature);
+    });
+
+    //manageProducts
+    app.get("/api/manageProducts", async (req, res) => {
+      const email = req.query.email;
+      const result = await eCommercesCollection
+        .find({ userEmail: email })
+        .toArray();
+      res.send(result);
     });
 
     // Send a ping to confirm a successful connection
